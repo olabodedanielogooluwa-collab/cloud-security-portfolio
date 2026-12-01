@@ -1,4 +1,4 @@
-"""Probe TCP ports on one host you own: open, refused or filtered."""
+"""Probe TCP ports on one host i own: open, refused or filtered."""
 import socket
 import sys
 
