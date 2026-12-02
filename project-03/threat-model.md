@@ -82,7 +82,7 @@ Threats are ranked by **residual risk after the controls I actually tested**. T2
 
 **Constraint:** Managed detection and configuration recording bill by usage, which conflicts with a zero-spend account. A trail's S3 logs only exist from the day the trail was created. I had no automated asset inventory and no habit of checking for leftovers.
 
-**Decision:** Investigate manually with the CloudTrail scripts, and run a running-resources check (instances, NAT Gateways, Elastic IPs, volumes) at the end of every week. Deleted the unattributed index and set the console default region to us-east-1. Week 12 adds the automated CloudTrail and billing alarm. Enable managed detection only if the budget allows.
+**Decision:** Investigate manually with the CloudTrail scripts, and run a running-resources check (instances, NAT Gateways, Elastic IPs, volumes) at the end of every week. Deleted the unattributed index and set the console default region to us-east-1. The existing zero-spend budget counted spend after credits, so it never fired; added a second budget on gross spend (credits excluded) with a $5 monthly threshold. Week 12 adds an automated CloudTrail alarm. Enable managed detection only if the budget allows. The gross-spend budget would flag a forgotten instance of this size within about two weeks, even if I skip the manual check.
 
 **Outcome:** Residual risk is moderate in a lab and high in a real environment. The weekly check limits how long a forgotten resource can sit unnoticed to about a week, but only if I run it. A compromise could still go unnoticed, and an old change could not be traced.
 
