@@ -86,6 +86,8 @@ Threats are ranked by **residual risk after the controls I actually tested**. T2
 
 **Outcome:** Residual risk is moderate in a lab and high in a real environment. The weekly check limits how long a forgotten resource can sit unnoticed to about a week, but only if I run it. A compromise could still go unnoticed, and an old change could not be traced.
 
+- **Update (Week 11):** The credits-blind budget gap behind finding 12 is now detectable. `budget_status.py` flags any budget with `include_credit=True` and reports percent of limit used, and `gross-spend-5` (credits excluded) shows real spend (0.01 USD against a 5 USD limit at last check). Detection is a manual run, and the budget's automatic email alert has not been triggered or tested, so the gap is reduced, not closed. See [week-11](../week-11/README.md).
+
 
 ## Open items for Week 12
 
