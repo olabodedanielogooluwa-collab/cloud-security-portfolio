@@ -40,7 +40,7 @@ resource "aws_vpc_security_group_ingress_rule" "app_from_web" {
   ip_protocol                  = "tcp"
 }
 
-# Outbound: Terraform removes the default allow-all, so add back explicitly
+# Outbound: web tier allows all (known limit); app tier HTTPS only
 resource "aws_vpc_security_group_egress_rule" "web_out" {
   security_group_id = aws_security_group.web.id
   cidr_ipv4         = "0.0.0.0/0"
