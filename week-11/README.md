@@ -40,3 +40,55 @@ gross-spend-5: limit 5.0 USD, actual 0.01, include_credit=False
 
 **Code**
 - [`boto3/budget_status.py`](boto3/budget_status.py)
+
+
+---
+
+
+## Step 2: Project 03 Stack (Validated, Not Yet Applied)
+
+**Problem**
+- Project 03's pieces lived in separate week folders and separate lab stacks. The Week 9 VPC and the Week 10 security groups and NACLs had never been built together in one stack, and Terraform state sat on Cloud Shell's disk.
+
+**Concept**
+- Terraform builds a dependency graph: a resource that uses another's ID is built after it.
+- State records what Terraform built. A remote S3 backend moves it off the disk, and the bucket must exist before `terraform init`, so it is created separately first.
+- Security groups are stateful (replies to allowed requests are allowed). NACLs are stateless (each direction needs its own rule), and they apply per subnet.
+
+**Decision**
+- Start the stack from the Week 9 core VPC code, remove the test security group and test instances, and rename resources from `week9-` to `project03-`.
+- S3 backend with versioning, AES256 encryption and public access blocked, created by CLI before the first `init`. Random bucket suffix, so the name carries no account ID.
+- Security groups adapted from Week 10 to the stack's VPC.
+- New NACLs for the public and private subnets, written for the NAT path: the public NACL also carries the private subnet's forwarded HTTP and HTTPS.
+- Public subnet no longer auto-assigns public IPs. Any public IP must be requested explicitly.
+- App tier outbound restricted from all traffic to TCP 443 (T2).
+- Apache instance deferred. Flow Logs deferred to the apply step.
+
+**Evidence**
+- Backend protections verified:
+
+```
+"Status": "Enabled"
+AES256
+"BlockPublicAcls": true, "IgnorePublicAcls": true, "BlockPublicPolicy": true, "RestrictPublicBuckets": true
+```
+
+- Plan results as the stack grew: 10 to add (foundation), 17 after the security groups, 19 after the NACLs. After the app-tier egress edit the plan stayed at 19, since changing a rule's content adds no resource.
+
+**Verification**
+- `terraform init -reconfigure`, `validate` and `plan` all succeeded against the S3 backend. Nothing was applied, so nothing was created and nothing billed.
+- Traced the private-subnet HTTPS path rule by rule: private egress 443, public ingress 443, public egress 443, public ingress and egress on 1024-65535, and private ingress 1024-65535 from the public subnet.
+
+**Lesson**
+- A passing plan proves syntax and references, not traffic. Whether the NACL rules let packets through is decided at apply, and one missing rule breaks one direction of the NAT path.
+- NACL rules written inline do not count as resources in the plan, but Terraform treats the inline list as the NACL's full rule set, so a rule added in the console is removed on the next apply.
+
+**Limits**
+- Not applied: the traffic flows are traced from the rules, not tested.
+- Web tier outbound is still allow-all.
+- The public NACL allows inbound 1024-65535 from anywhere; the security groups do the fine-grained filtering.
+- No state locking: Terraform 1.9.8 has no built-in S3 locking and no lock table was added, which is acceptable for one person.
+- The SSH rule in the plan uses a documentation placeholder IP. A real address is supplied at apply time.
+
+**Code**
+- [`project-03/terraform/`](../project-03/terraform/)
