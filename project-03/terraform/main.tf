@@ -1,3 +1,6 @@
+# Project 03 stack: VPC, public and private subnets, IGW, NAT Gateway
+# Lab use only. NAT Gateway bills hourly, so destroy after testing.
+
 terraform {
   required_providers {
     aws = {
@@ -19,7 +22,7 @@ resource "aws_vpc" "main" {
   tags = { Name = "project03-vpc" }
 }
 
-# Public subnet: instances here get a public IP automatically
+# Public subnet: no auto-assigned public IPs, request one explicitly
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.1.0/24"
@@ -42,8 +45,7 @@ resource "aws_internet_gateway" "main" {
   tags = { Name = "project03-igw" }
 }
 
-# Public route table: this one 0.0.0.0/0 -> IGW route is what makes a subnet "publi
-c"
+# Public route table: the 0.0.0.0/0 route to the IGW makes a subnet public
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.main.id
   route {
@@ -65,8 +67,7 @@ resource "aws_eip" "nat" {
   tags = { Name = "project03-nat-eip" }
 }
 
-# NAT Gateway: lives in the PUBLIC subnet, gives private instances outbound-only in
-ternet
+# NAT Gateway: in the PUBLIC subnet, outbound-only internet for private
 resource "aws_nat_gateway" "main" {
   allocation_id = aws_eip.nat.id
   subnet_id     = aws_subnet.public.id
