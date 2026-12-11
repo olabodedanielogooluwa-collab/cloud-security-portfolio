@@ -33,10 +33,11 @@ verify externally rather than trusting the tool's own success message.
 - [Week 8 — IAM + Access Control](week-8/README.md)
 - [Week 9 - VPC Architecture + Incident Response](week-9/README.md)
 - [Week 10: Security Groups, NACLs + Threat Modelling](week-10/README.md)
-- [Week 11: Routing + Cost Visibility](week-11/README.md)
+- [Week 11: Cost Visibility + Project 03 Stack](week-11/README.md)
 
 ## Code
-- [Week 11: all Terraform + scripts](week-11/)
+- [Project 03: Terraform stack](project-03/terraform/) — Terraform: VPC, NAT, security groups, NACLs, S3 backend (validated, not yet applied)
+- [Week 11: scripts + notes](week-11/)
 - [Week 10: all Terraform + scripts](week-10/)
 - [Week 9 code](week-9/)
 - [week-8/main.tf](week-8/main.tf) — Terraform: IAM users/groups/roles, least-privilege S3 policy, MFA enforcement, CloudTrail
