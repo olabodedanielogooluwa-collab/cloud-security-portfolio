@@ -92,3 +92,39 @@ AES256
 
 **Code**
 - [`project-03/terraform/`](../project-03/terraform/)
+
+---
+
+## Step 3: VPC Flow Logs (Validated, Not Yet Applied)
+
+**Problem**
+- The NAT-deleted and route black-hole drills need evidence of where traffic stops. Without logging, a dropped packet leaves no trace (T4, detection and visibility gaps).
+
+**Concept**
+- A flow log records connection metadata per network interface: IPs, ports, protocol, bytes and ACCEPT or REJECT. It never records packet contents, and records arrive minutes late.
+- It records the final decision, not which layer made it. A NACL or security group block shows as REJECT.
+- A packet dropped by the route table is not logged as REJECT. The signature is outbound ACCEPT with no reply flow.
+
+**Decision**
+- VPC-level flow log with `traffic_type = "ALL"`, sent to S3.
+- Private bucket: public access blocked, random name suffix, `force_destroy` so a lab destroy can remove it.
+- 60-second aggregation interval, so drill evidence appears quickly.
+
+**Evidence**
+- `terraform validate` passed and the plan grew from 19 to 22 resources: the bucket, its public access block and the flow log.
+- Predicted for the NAT-deleted drill: the private instance's outbound HTTPS shows ACCEPT with the reply flow missing.
+
+**Verification**
+- Validate and plan only. Nothing was applied, so nothing was created or billed.
+
+**Lesson**
+- What you log decides what you can prove later. With `"REJECT"` only, the black-hole drill would show nothing at all, which looks like no traffic instead of traffic that vanished.
+
+**Limits**
+- Not applied: the log format and delivery are untested until the apply session.
+- Delivery relies on AWS attaching the bucket permission when the flow log is created.
+- Logs show the decision, not the layer, so the layer has to be reasoned out.
+- Traffic to the VPC DNS resolver and instance metadata is not recorded.
+
+**Code**
+- [`project-03/terraform/flow_logs.tf`](../project-03/terraform/flow_logs.tf)
