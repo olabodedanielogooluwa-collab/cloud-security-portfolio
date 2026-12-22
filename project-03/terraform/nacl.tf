@@ -77,12 +77,12 @@ resource "aws_network_acl" "private" {
   subnet_ids = [aws_subnet.private.id]
   tags       = { Name = "project03-private-nacl" }
 
-  # NAT replies and web-tier requests (8080 falls inside this range)
+  # Replies from the internet and web-tier requests (8080 is in range)
   ingress {
     rule_no    = 100
     action     = "allow"
     protocol   = "tcp"
-    cidr_block = aws_subnet.public.cidr_block
+    cidr_block = "0.0.0.0/0"
     from_port  = 1024
     to_port    = 65535
   }
