@@ -128,3 +128,50 @@ AES256
 
 **Code**
 - [`project-03/terraform/flow_logs.tf`](../project-03/terraform/flow_logs.tf)
+
+---
+
+## Step 4: Apply Session A (Incident 1 and a Design Fault)
+
+**Problem**
+- First apply of the Project 03 stack. A tester instance in the private subnet made an HTTPS request every 35 seconds, but every request failed.
+
+**Evidence**
+- Console log: `https=fail` every 35 seconds. That is a 30-second sleep plus a 5-second timeout, so connections were hanging and not failing instantly.
+- Flow log: every inbound record from a public address (source port 443) to the instance was REJECT.
+
+**Root cause (design fault)**
+- The private NACL allowed ports 1024-65535 inbound only from the public subnet's range. A NAT keeps the remote server's address as the source of replies, so the stateless NACL dropped every reply. My earlier rule-by-rule trace of this path was wrong.
+
+**Fix**
+- Private NACL ingress source changed to `0.0.0.0/0` for ports 1024-65535. `plan` showed 0 to add, 1 to change. After the apply, `https=ok` within about a minute and the next flow log had no REJECT lines. The security groups still restrict who can start connections.
+
+**Incident 1: NAT Gateway deleted**
+- Deleted the NAT by hand at 22:46:53 UTC. The private route stayed in place but changed state to `blackhole`. Console: `https=fail` every 35 seconds.
+- Plan afterwards: 1 to add, 1 to change. Terraform reported the NAT as changed outside of Terraform, which is drift detection.
+- Restored with `terraform apply` at about 23:08:47, a 22-minute outage. The NAT got a new ID and kept the same Elastic IP.
+
+**Flow log findings**
+- Records for the instance per 5 minutes: about 390 during the NACL fault, 20 to 55 after the fix, none from 22:50 to 23:05, then recovery.
+- During the outage the instance's interface logged `NODATA` for 22 aggregation intervals and `OK` for 2.
+- A NACL block leaves REJECT records you can read and attribute. A route black-hole leaves silence. I had predicted outbound ACCEPT with no reply, and the data contradicted that.
+
+**Destroy and verification**
+- `terraform destroy` removed all 23 resources. Checked from AWS directly: no NAT Gateway, no Elastic IP, no running instance, and only the state bucket remained.
+- Cost: `gross-spend-5` rose from 0.045 to 0.171 USD over the session (approximate, billing data lags).
+
+**Lesson**
+- A passing `plan` proved nothing about traffic. The apply found a fault in a design I had traced by hand and believed correct.
+- Logs have blind spots. Detect a black-hole from route state, timeouts and a drop in log volume, not from REJECT records.
+
+**Prevention**
+- Check route tables for `blackhole` state on a schedule, and alert when flow volume for a busy interface drops to zero.
+- Run `terraform plan` regularly to detect resources deleted outside Terraform.
+
+**Limits**
+- One observation of each failure. The mechanism behind the missing records is not verified.
+- Web tier outbound is still allow-all.
+- Not yet done: incident 2 (route removed), incident 3 (server down with no SSH) and the three blind route drills.
+
+**Code**
+- [`project-03/terraform/`](../project-03/terraform/)
