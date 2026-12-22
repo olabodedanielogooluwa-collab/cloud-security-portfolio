@@ -1,5 +1,7 @@
 # Week 11: NAT Gateway, Routing and Cost Visibility
 
+> Update: Steps 2 and 3 were applied in Step 4. Corrections from that apply are noted below and in Step 4
+
 ## Step 1: Budget Status Script (Credits Visibility)
 
 **Problem**
@@ -77,7 +79,7 @@ AES256
 
 **Verification**
 - `terraform init -reconfigure`, `validate` and `plan` all succeeded against the S3 backend. Nothing was applied, so nothing was created and nothing billed.
-- Traced the private-subnet HTTPS path rule by rule: private egress 443, public ingress 443, public egress 443, public ingress and egress on 1024-65535, and private ingress 1024-65535 from the public subnet.
+- Traced the private-subnet HTTPS path rule by rule. The trace was wrong: it missed that NAT replies keep the remote server's address as their source, so the private NACL dropped them. Found and fixed at apply (see Step 4).
 
 **Lesson**
 - A passing plan proves syntax and references, not traffic. Whether the NACL rules let packets through is decided at apply, and one missing rule breaks one direction of the NAT path.
@@ -103,7 +105,7 @@ AES256
 **Concept**
 - A flow log records connection metadata per network interface: IPs, ports, protocol, bytes and ACCEPT or REJECT. It never records packet contents, and records arrive minutes late.
 - It records the final decision, not which layer made it. A NACL or security group block shows as REJECT.
-- A packet dropped by the route table is not logged as REJECT. The signature is outbound ACCEPT with no reply flow.
+- A packet dropped by the route table is not logged as REJECT. In the Week 11 NAT-deleted incident it left no records at all (see Step 4).
 
 **Decision**
 - VPC-level flow log with `traffic_type = "ALL"`, sent to S3.
@@ -112,13 +114,13 @@ AES256
 
 **Evidence**
 - `terraform validate` passed and the plan grew from 19 to 22 resources: the bucket, its public access block and the flow log.
-- Predicted for the NAT-deleted drill: the private instance's outbound HTTPS shows ACCEPT with the reply flow missing.
+- Predicted outbound ACCEPT with the reply missing for the NAT-deleted drill. The real result was no records at all (see Step 4).
 
 **Verification**
 - Validate and plan only. Nothing was applied, so nothing was created or billed.
 
 **Lesson**
-- What you log decides what you can prove later. With `"REJECT"` only, the black-hole drill would show nothing at all, which looks like no traffic instead of traffic that vanished.
+- What you log decides what you can prove later, and logs have blind spots. A route black-hole left no flow records even with traffic_type = "ALL", so it has to be caught by other signals (route state, timeouts, a drop in log volume).
 
 **Limits**
 - Not applied: the log format and delivery are untested until the apply session.
