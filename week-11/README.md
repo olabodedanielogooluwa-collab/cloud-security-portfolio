@@ -47,7 +47,7 @@ gross-spend-5: limit 5.0 USD, actual 0.01, include_credit=False
 ---
 
 
-## Step 2: Project 03 Stack (Validated, Not Yet Applied)
+## Step 2: Project 03 Stack (Validated, Then Applied in Step 4)
 
 **Problem**
 - Project 03's pieces lived in separate week folders and separate lab stacks. The Week 9 VPC and the Week 10 security groups and NACLs had never been built together in one stack, and Terraform state sat on Cloud Shell's disk.
@@ -78,7 +78,7 @@ AES256
 - Plan results as the stack grew: 10 to add (foundation), 17 after the security groups, 19 after the NACLs. After the app-tier egress edit the plan stayed at 19, since changing a rule's content adds no resource.
 
 **Verification**
-- `terraform init -reconfigure`, `validate` and `plan` all succeeded against the S3 backend. Nothing was applied, so nothing was created and nothing billed.
+- `terraform init -reconfigure`, `validate` and `plan` all succeeded against the S3 backend. The stack was applied later, in Step 4.
 - Traced the private-subnet HTTPS path rule by rule. The trace was wrong: it missed that NAT replies keep the remote server's address as their source, so the private NACL dropped them. Found and fixed at apply (see Step 4).
 
 **Lesson**
@@ -86,18 +86,18 @@ AES256
 - NACL rules written inline do not count as resources in the plan, but Terraform treats the inline list as the NACL's full rule set, so a rule added in the console is removed on the next apply.
 
 **Limits**
-- Not applied: the traffic flows are traced from the rules, not tested.
+- The traffic flows were traced from the rules and not tested until Step 4, where one trace turned out to be wrong.
 - Web tier outbound is still allow-all.
 - The public NACL allows inbound 1024-65535 from anywhere; the security groups do the fine-grained filtering.
 - No state locking: Terraform 1.9.8 has no built-in S3 locking and no lock table was added, which is acceptable for one person.
-- The SSH rule in the plan uses a documentation placeholder IP. A real address is supplied at apply time.
+- The SSH rule uses a documentation placeholder IP (203.0.113.10), unreachable from the internet. No web-tier instance used it in Step 4.
 
 **Code**
 - [`project-03/terraform/`](../project-03/terraform/)
 
 ---
 
-## Step 3: VPC Flow Logs (Validated, Not Yet Applied)
+## Step 3: VPC Flow Logs (Validated, Then Applied in Step 4)
 
 **Problem**
 - The NAT-deleted and route black-hole drills need evidence of where traffic stops. Without logging, a dropped packet leaves no trace (T4, detection and visibility gaps).
@@ -117,14 +117,14 @@ AES256
 - Predicted outbound ACCEPT with the reply missing for the NAT-deleted drill. The real result was no records at all (see Step 4).
 
 **Verification**
-- Validate and plan only. Nothing was applied, so nothing was created or billed.
+- Validate and plan passed (19 to 22 resources). Applied in Step 4: logs reached S3 about every 5 minutes.
 
 **Lesson**
 - What you log decides what you can prove later, and logs have blind spots. A route black-hole left no flow records even with traffic_type = "ALL", so it has to be caught by other signals (route state, timeouts, a drop in log volume).
 
 **Limits**
-- Not applied: the log format and delivery are untested until the apply session.
-- Delivery relies on AWS attaching the bucket permission when the flow log is created.
+- Delivery and format were confirmed at apply. The logs have blind spots: a route black-hole left no records (see Step 4).
+- AWS attached the bucket's delivery permission itself when the flow log was created.
 - Logs show the decision, not the layer, so the layer has to be reasoned out.
 - Traffic to the VPC DNS resolver and instance metadata is not recorded.
 
