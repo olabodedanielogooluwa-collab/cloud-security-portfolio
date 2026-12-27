@@ -14,7 +14,7 @@ if [ -z "$IID" ]; then
   flag "no running tester instance"
 else
   pass "instance $IID is running"
-  LINES=$(aws ec2 get-console-output $REG --instance-id "$IID" --latest --output text | grep 'https=' | tail -4)
+    LINES=$(aws ec2 get-console-output $REG --instance-id "$IID" --latest --output text | grep 'https=' | sed 's/.*\(20[0-9-]*T[0-9:]*Z https=\)/\1/' | tail -4)
   echo "$LINES"
   if [ "$(echo "$LINES" | grep -c 'https=')" -ge 2 ]; then
     T1=$(echo "$LINES" | tail -2 | head -1 | awk '{print $1}')
