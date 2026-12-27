@@ -177,3 +177,46 @@ AES256
 
 **Code**
 - [`project-03/terraform/`](../project-03/terraform/)
+
+---
+
+## Step 5: Route and Rule Drills (Apply Session B)
+
+Three faults applied from encoded commands, diagnosed from evidence and repaired with Terraform. In all three the private instance showed `https=fail` every 35 seconds. Times are UTC.
+
+**Drill A: private default route sent to the Internet Gateway**
+- **Cause:** the instance has no public IPv4 address, so an Internet Gateway route gives it no path out.
+- **Layer:** routing.
+- **Detection:** `terraform plan` showed the private route using the Internet Gateway instead of the NAT (1 to change).
+- **Fix:** `terraform apply`.
+- **Evidence:** failures from 23:10:51 to 23:15:31. Recovery observed, output not saved.
+
+**Drill B: private NACL egress rule 100 deleted**
+- **Cause:** NACLs are stateless and deny by default, so outbound TCP 443 was dropped although routing was correct.
+- **Layer:** network ACL.
+- **Detection:** `terraform plan` showed rule 100 to add. Rules 110 and 120 also appeared as replaced, because AWS reports the protocol as `6` and the code says `tcp`.
+- **Fix:** `terraform apply` (1 change).
+- **Evidence:** `https=fail` at 23:40:01, `https=ok` at 23:40:32.
+
+**Drill C: public subnet route table association removed**
+- **Cause:** the subnet fell back to the main route table, which has only the local route, so the NAT lost its path to the Internet Gateway.
+- **Layer:** routing.
+- **Detection:** `terraform plan` showed one association to add.
+- **Fix:** `terraform apply` (1 add).
+- **Evidence:** `https=fail` at 00:05:02, `https=ok` at 00:05:32. Repeated on a second deployment: ok from 23:49:58.
+
+**Findings**
+- One symptom, three different layers. The symptom narrows the search but does not name the cause.
+- Resource IDs change on every apply. Look up the instance by tag each session, because an old ID returns old console output.
+
+**Prevention**
+- Alert on CloudTrail events `ReplaceRoute`, `DeleteNetworkAclEntry` and `DisassociateRouteTable`.
+- Run `terraform plan -detailed-exitcode` on a schedule. Exit code 2 means the infrastructure differs from the code.
+
+**Verification**
+- Each repair was confirmed by consecutive `https=ok` lines.
+- After `terraform destroy` (23 resources), AWS showed no NAT Gateway, Elastic IP or running instance.
+
+**Limits**
+- Diagnosis started with `terraform plan`. Manual inspection of routes and rules was not recorded.
+- Incident 2 (route removed) and incident 3 (server down with no SSH) are not yet done.
