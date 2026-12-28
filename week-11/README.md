@@ -180,9 +180,9 @@ AES256
 
 ---
 
-## Step 5: Route and Rule Drills (Apply Session B)
+## Step 5: Route and Rule Drills (Apply Sessions B and C)
 
-Three faults applied from encoded commands, diagnosed from evidence and repaired with Terraform. In all three the private instance showed `https=fail` every 35 seconds. Times are UTC.
+Three faults applied from encoded commands, plus one removed route diagnosed with a read-only script. In every case the private instance showed `https=fail` every 35 seconds. Times are UTC.
 
 **Drill A: private default route sent to the Internet Gateway**
 - **Cause:** the instance has no public IPv4 address, so an Internet Gateway route gives it no path out.
@@ -205,18 +205,32 @@ Three faults applied from encoded commands, diagnosed from evidence and repaired
 - **Fix:** `terraform apply` (1 add).
 - **Evidence:** `https=fail` at 00:05:02, `https=ok` at 00:05:32. Repeated on a second deployment: ok from 23:49:58.
 
+**Incident 2: private default route removed**
+- **Cause:** the private route table's `0.0.0.0/0` route was deleted, leaving only the local route.
+- **Layer:** routing.
+- **Detection:** `diagnose.sh` flagged "no default route" at the private route table check. The security group, NACL, NAT and public route checks all passed. `terraform plan` then showed one route to add.
+- **Fix:** `terraform apply` (1 change).
+- **Evidence:** `https=fail` from 16:59:50 to 17:06:50, `https=ok` at 17:07:20, and a final `diagnose.sh` run with every check ok.
+- **Compared with the NAT deletion in Step 4:** there the route stayed in place and showed `blackhole`. Here it was missing.
+
 **Findings**
-- One symptom, three different layers. The symptom narrows the search but does not name the cause.
+- One symptom, several layers. The symptom narrows the search but does not name the cause.
 - Resource IDs change on every apply. Look up the instance by tag each session, because an old ID returns old console output.
+- Checking each layer in path order isolated incident 2 in one run, before Terraform was used. The first check that disagreed with the design was the route table.
 
 **Prevention**
-- Alert on CloudTrail events `ReplaceRoute`, `DeleteNetworkAclEntry` and `DisassociateRouteTable`.
+- Alert on CloudTrail events `ReplaceRoute`, `DeleteRoute`, `DeleteNetworkAclEntry` and `DisassociateRouteTable`.
 - Run `terraform plan -detailed-exitcode` on a schedule. Exit code 2 means the infrastructure differs from the code.
 
 **Verification**
-- Each repair was confirmed by consecutive `https=ok` lines.
-- After `terraform destroy` (23 resources), AWS showed no NAT Gateway, Elastic IP or running instance.
+- Each repair was confirmed by `https=ok` lines. For incident 2, the first ok came at 17:07:20, followed by a full `diagnose.sh` pass.
+- After the last two `terraform destroy` runs (23 resources each), AWS showed no NAT Gateway and no Elastic IP, and only the state bucket remained.
 
 **Limits**
-- Diagnosis started with `terraform plan`. Manual inspection of routes and rules was not recorded.
-- Incident 2 (route removed) and incident 3 (server down with no SSH) are not yet done.
+- Drills A to C were diagnosed starting with `terraform plan`. Incident 2 was diagnosed first with a read-only script, then confirmed with `plan`.
+- Drill A's recovery output was not saved.
+- Incident 2's healthy output before the break was not captured: the first live check after the apply failed once during boot.
+- Incident 3 (server down with no SSH) is not yet done.
+
+**Code**
+- [`project-03/tools/diagnose.sh`](../project-03/tools/diagnose.sh)
