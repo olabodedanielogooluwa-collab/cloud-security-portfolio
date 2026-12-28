@@ -180,9 +180,9 @@ AES256
 
 ---
 
-## Step 5: Route and Rule Drills (Apply Sessions B and C)
+## Step 5: Route, Rule and Server Drills (Apply Sessions B and C)
 
-Three faults applied from encoded commands, plus one removed route diagnosed with a read-only script. In every case the private instance showed `https=fail` every 35 seconds. Times are UTC.
+Three faults applied from encoded commands, then one removed route and one stopped server diagnosed with a read-only script and the AWS CLI. In every network fault the private instance showed `https=fail` every 35 seconds. Times are UTC.
 
 **Drill A: private default route sent to the Internet Gateway**
 - **Cause:** the instance has no public IPv4 address, so an Internet Gateway route gives it no path out.
@@ -213,24 +213,37 @@ Three faults applied from encoded commands, plus one removed route diagnosed wit
 - **Evidence:** `https=fail` from 16:59:50 to 17:06:50, `https=ok` at 17:07:20, and a final `diagnose.sh` run with every check ok.
 - **Compared with the NAT deletion in Step 4:** there the route stayed in place and showed `blackhole`. Here it was missing.
 
+**Incident 3: tester instance stopped (server down, no SSH)**
+- **Cause:** the instance was stopped through the API. It has no key pair and sits in a private subnet, so the only evidence came from AWS records.
+- **Layer:** the server, not the network.
+- **Detection:** `diagnose.sh` flagged "no running tester instance" at step 0 while the security group, NACL, route and NAT checks all passed. The instance state was `stopped` with the reason `User initiated (2026-12-28 10:34:10 GMT)`. CloudTrail showed `StopInstances` by `terraform-cli` at 10:34:10, the same second.
+- **Fix:** I did not switch the stopped instance back on. My start command was incomplete and I did not retry it. I replaced it with `terraform apply -replace=aws_instance.tester` (1 added, 1 destroyed). Terraform listed the old instance as `stopped` and planned a destroy and recreate.
+- **Result:** the replacement is a different instance with a new ID and a new private IP (10.0.2.92 became 10.0.2.181). The old instance no longer exists. The new one passed every check.
+- **Evidence:** healthy before the break, with `https=ok` every 30 seconds and all checks ok (09:47 to 10:01). After the replacement, `https=ok` from 10:59:18 and a full `diagnose.sh` pass.
+- **Trade-off:** replacing is not always the right choice. It destroys the old instance's disk and memory and changes its identity, which would lose data on a stateful server. Here the instance only generates test traffic, so nothing was lost, and I knew this when I chose it. For a server holding data I would start it, keep its disk, and find out why it stopped before anything else.
+
 **Findings**
 - One symptom, several layers. The symptom narrows the search but does not name the cause.
 - Resource IDs change on every apply. Look up the instance by tag each session, because an old ID returns old console output.
-- Checking each layer in path order isolated incident 2 in one run, before Terraform was used. The first check that disagreed with the design was the route table.
+- Checking each layer in path order isolated incident 2 in one run, before Terraform was used. For incident 3 the same run showed the network was healthy and the instance was missing, which pointed at the server.
+- A stopped instance has two independent records: its state transition reason and CloudTrail. They agreed to the second.
+- Replacing an instance gives a new identity. Anything that referred to the old ID or IP would need updating.
+- A saved plan from before an apply cannot be reused: `terraform apply tfplan` failed with "Saved plan is stale". Make a fresh plan after any state change.
 
 **Prevention**
-- Alert on CloudTrail events `ReplaceRoute`, `DeleteRoute`, `DeleteNetworkAclEntry` and `DisassociateRouteTable`.
+- Alert on CloudTrail events `StopInstances`, `ReplaceRoute`, `DeleteRoute`, `DeleteNetworkAclEntry` and `DisassociateRouteTable`.
 - Run `terraform plan -detailed-exitcode` on a schedule. Exit code 2 means the infrastructure differs from the code.
+- Alert on instance state changes, so a stopped server is noticed when it happens and not when traffic stops.
 
 **Verification**
-- Each repair was confirmed by `https=ok` lines. For incident 2, the first ok came at 17:07:20, followed by a full `diagnose.sh` pass.
-- After the last two `terraform destroy` runs (23 resources each), AWS showed no NAT Gateway and no Elastic IP, and only the state bucket remained.
+- Each repair was confirmed by `https=ok` lines and a full `diagnose.sh` pass.
+- After the incident 2 and incident 3 sessions, `terraform destroy` removed all 23 resources each time. AWS then showed no NAT Gateway and no Elastic IP, and only the state bucket remained.
 
 **Limits**
-- Drills A to C were diagnosed starting with `terraform plan`. Incident 2 was diagnosed first with a read-only script, then confirmed with `plan`.
-- Drill A's recovery output was not saved.
-- Incident 2's healthy output before the break was not captured: the first live check after the apply failed once during boot.
-- Incident 3 (server down with no SSH) is not yet done.
+- Drills A to C were diagnosed starting with `terraform plan`. Incidents 2 and 3 were diagnosed first with a read-only script and the AWS CLI.
+- Drill A's recovery output was not saved. Incident 2's healthy output before the break was not captured.
+- Starting the stopped instance, instead of replacing it, was not tried, so the behaviour after a restart was not observed. The startup script runs only on an instance's first boot, so I expect a restarted instance would not resume the HTTPS checks.
+- The console output after the stop was not captured.
 
 **Code**
 - [`project-03/tools/diagnose.sh`](../project-03/tools/diagnose.sh)
