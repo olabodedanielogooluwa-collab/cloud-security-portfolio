@@ -14,6 +14,7 @@ A two-subnet AWS network built in Terraform, with layered controls, logging, and
 - One design fault found and fixed: the private NACL dropped NAT replies.
 - NAT Gateway deleted and restored through Terraform, with the outage measured from flow logs.
 - Full destroy, then checked from AWS directly.
+- Six deliberate faults and one design fault, each diagnosed and repaired: a deleted NAT, a wrong default route, a missing NACL rule, a removed route table association, a removed route and a stopped server.
 
 ## Where the evidence is
 | Topic | Where |
@@ -23,6 +24,7 @@ A two-subnet AWS network built in Terraform, with layered controls, logging, and
 | Security groups, NACLs, audit scripts | [week-10](../week-10/README.md) |
 | Apply session, NACL fault, NAT incident | [week-11](../week-11/README.md) |
 | Terraform code | [terraform/](terraform/) |
+| Path check script | [tools/diagnose.sh](tools/diagnose.sh) |
 
 ## Reproduce it
 1. Create a private state bucket (versioning, AES256, public access blocked) with the AWS CLI:
@@ -39,4 +41,4 @@ A two-subnet AWS network built in Terraform, with layered controls, logging, and
 - Web tier outbound traffic is still allow-all, and the web tier's inbound rules have not been exercised.
 - No Apache or web instance yet.
 - No state locking (Terraform 1.9.8 has no built-in S3 locking, and no lock table was added).
-- Remaining drills: route removal, a server with no SSH, and three blind route faults.
+- Restarting a stopped instance, instead of replacing it, was not tested.
