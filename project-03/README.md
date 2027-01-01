@@ -2,6 +2,11 @@
 
 A two-subnet AWS network built in Terraform, with layered controls, logging, and a written threat model. Built and tested across Weeks 9 to 11 of a self-directed cloud security program.
 
+## Architecture
+![Project 03 architecture v2](project03-v2.png)
+
+Solid: applied and verified. Dashed: configured, not exercised. Grey and dotted: not built. Editable source: [project03-v2.drawio](project03-v2.drawio). Earlier version (Week 9): [project03-v1.png](../week-9/project03-v1.png).
+
 ## What it is
 - VPC `10.0.0.0/16` with a public and a private subnet, Internet Gateway, NAT Gateway and separate route tables.
 - Security groups (web and app tiers) and a NACL on each subnet. The app tier can send HTTPS only.
