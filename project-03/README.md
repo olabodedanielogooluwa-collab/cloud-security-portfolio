@@ -4,7 +4,7 @@ A two-subnet AWS network built in Terraform, with layered controls, logging, and
 
 ## Architecture
 
-![Project 03 Secure VPC Architecture](project03-v2.drawio.png)
+![Project 03 Secure VPC Architecture](project03-v2.png)
 
 **Diagram conventions:**
 - Solid: deployed and verified.
