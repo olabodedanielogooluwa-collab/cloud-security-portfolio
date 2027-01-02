@@ -1075,7 +1075,7 @@ Original AWS root account was suspended shortly after signup, before a payment m
   ```bash
   aws sts get-caller-identity
   ```
-  Confirmed authentication as `arn:aws:iam::478769829434:user/terraform-cli`
+  Confirmed authentication as `arn:aws:iam::YOUR_ACCOUNT_ID:user/terraform-cli`
 
 ## Terraform Deployment Issue & Fix
 
