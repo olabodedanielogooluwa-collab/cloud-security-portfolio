@@ -7,9 +7,9 @@ A two-subnet AWS network built in Terraform, with layered controls, logging, and
 ![Project 03 Secure VPC Architecture](project03-v2.png)
 
 **Diagram conventions:**
-- Solid: deployed and verified.
-- Dashed: configured but not exercised.
-- Grey dotted: not deployed.
+- Solid boxes: deployed.
+- Amber dashed: configured but not exercised.
+- Grey dashed: not deployed.
 
 **Diagram files:**
 - [Editable draw.io diagram](project03-v2.drawio)
