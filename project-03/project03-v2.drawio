@@ -1,20 +1,20 @@
 <mxfile host="app.diagrams.net">
   <diagram id="p03-final" name="Project 03 Final">
-    <mxGraphModel dx="5127" dy="3109" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1740" pageHeight="1250" math="0" shadow="0">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1740" pageHeight="1250" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="title" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#e8f1fa;strokeColor=#2c5c86;strokeWidth=2;fontColor=#18334d;fontSize=25;fontFamily=Arial;align=center;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="PROJECT 03  |  SECURE VPC ARCHITECTURE v2&#xa;Week 11 verified logical architecture | Infrastructure subsequently destroyed" vertex="1">
-          <mxGeometry height="88" width="1650" y="-480" as="geometry" />
+          <mxGeometry height="88" width="1650" y="-510" as="geometry" />
         </mxCell>
         <mxCell id="flowheader" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#e8f1fa;strokeColor=#2c5c86;strokeWidth=2;fontColor=#18334d;fontSize=18;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="NETWORK TRAFFIC  |  HTTPS request and return (logical paths, not physical cables)" vertex="1">
-          <mxGeometry height="52" width="1650" y="-360" as="geometry" />
+          <mxGeometry height="52" width="1650" y="-400" as="geometry" />
         </mxCell>
         <mxCell id="req" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#e9f7ef;strokeColor=#27855a;strokeWidth=2;fontColor=#18334d;fontSize=18;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="OUTBOUND REQUEST&#xa;Private EC2 -&gt; NAT Gateway -&gt; Internet Gateway -&gt; Internet" vertex="1">
-          <mxGeometry height="85" width="790" x="10" y="-280" as="geometry" />
+          <mxGeometry height="85" width="790" y="-325" as="geometry" />
         </mxCell>
         <mxCell id="resp" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#f4edfa;strokeColor=#8252a4;strokeWidth=2;fontColor=#18334d;fontSize=18;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="RETURN RESPONSE&#xa;Internet -&gt; Internet Gateway -&gt; NAT Gateway -&gt; Private EC2" vertex="1">
-          <mxGeometry height="85" width="790" x="910" y="-240" as="geometry" />
+          <mxGeometry height="85" width="790" x="900" y="-290" as="geometry" />
         </mxCell>
         <mxCell id="vpc" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#f5f9fd;strokeColor=#376e9e;strokeWidth=2;fontColor=#18334d;fontSize=20;fontFamily=Arial;align=center;verticalAlign=top;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="AWS VPC  |  10.0.0.0/16  |  Region: us-east-1  |  AZ: us-east-1a" vertex="1">
           <mxGeometry height="1110" width="1220" x="30" y="30" as="geometry" />
@@ -42,7 +42,7 @@
         <mxCell id="pubrt" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#27855a;strokeWidth=2;fontColor=#18334d;fontSize=16;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="PUBLIC ROUTE TABLE  |  associated&#xa;10.0.0.0/16 -&gt; local&#xa;0.0.0.0/0 -&gt; Internet Gateway" vertex="1">
           <mxGeometry height="105" width="465" x="70" y="560" as="geometry" />
         </mxCell>
-        <mxCell id="pubnacl" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#27855a;strokeWidth=2;fontColor=#18334d;fontSize=15;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="PUBLIC NACL  |  STATELESS&#xa;Controls traffic crossing public subnet boundary&#xa;Outbound: 443, 80, ephemeral 1024-65535&#xa;Inbound: 443, 22*, 80**, ephemeral 1024-65535" vertex="1">
+        <mxCell id="pubnacl" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#27855a;strokeWidth=2;fontColor=#18334d;fontSize=15;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="PUBLIC NACL | STATELESS&#xd;&#xa;Controls traffic crossing public subnet boundary&#xd;&#xa;Outbound: 443, 80, ephemeral 1024-65535&#xd;&#xa;Inbound: 443, 22, 80, ephemeral 1024-65535&#xd;&#xa;Inbound 22 (SSH) and 80 (HTTP): not tested" vertex="1">
           <mxGeometry height="125" width="465" x="70" y="690" as="geometry" />
         </mxCell>
         <mxCell id="XflUh_IEsRZDDHJm5ZYd-30" edge="1" parent="1" source="tester" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.75;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;fillColor=#60a917;strokeColor=#2D7600;strokeWidth=2;" target="nat" value="&#xa;&lt;div style=&quot;font-family:&#39;Segoe UI&#39;;font-size:14px;font-style:normal;font-weight:400;line-height:20px&quot;&gt;HTTPS request via NAT&lt;/div&gt;&#xa;&#xa;">
@@ -80,11 +80,13 @@
         <mxCell id="state" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#f5effa;strokeColor=#8559a5;strokeWidth=2;fontColor=#18334d;fontSize=17;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="REMOTE TERRAFORM STATE  |  separate S3 bucket&#xa;Encrypted, versioned, public access blocked&#xa;Retained after stack teardown" vertex="1">
           <mxGeometry height="125" width="490" x="1280" y="830" as="geometry" />
         </mxCell>
-        <mxCell id="legend" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#526c85;strokeWidth=2;fontColor=#18334d;fontSize=16;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="LEGEND AND PATH CONTROLS&#xa;Green = outbound HTTPS  |  Purple = return HTTPS  |  Blue = attached / deployed components&#xa;Amber dashed = configured but untested  |  Grey dashed = not deployed&#xa;Outbound checks: App SG -&gt; private NACL egress 100 -&gt; private route -&gt; public NACL ingress/egress 100 -&gt; IGW.&#xa;Return checks: public NACL ingress 130 -&gt; NAT -&gt; public NACL egress 120 -&gt; private NACL ingress 100 -&gt; stateful App SG.&#xa;NACLs evaluate each direction independently at subnet boundaries; SG return traffic is statefully allowed." vertex="1">
+        <mxCell id="legend" parent="1" style="rounded=1;arcSize=7;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#526c85;strokeWidth=2;fontColor=#18334d;fontSize=16;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=10;spacingTop=9;spacingBottom=9;" value="LEGEND AND PATH CONTROLS&#xa;Green arrows = outbound HTTPS | Purple dashed arrows = return HTTPS | Solid boxes = deployed&#xa;Amber dashed = configured but untested | Grey dashed = not deployed&#xa;Outbound checks: App SG -&gt; private NACL egress 100 -&gt; private route -&gt; public NACL ingress/egress 100 -&gt; IGW.&#xa;Return checks: public NACL ingress 130 -&gt; NAT -&gt; public NACL egress 120 -&gt; private NACL ingress 100 -&gt; stateful App SG.&#xa;NACLs evaluate each direction independently at subnet boundaries; SG return traffic is statefully allowed." vertex="1">
           <mxGeometry height="140" width="1650" x="-10" y="1150" as="geometry" />
         </mxCell>
-        <mxCell id="arrow1" edge="1" parent="1" source="req" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#27855a;strokeWidth=3;endArrow=block;endFill=1;fontSize=13;fontColor=#27855a;labelBackgroundColor=#ffffff;" target="resp" value="Request travels outward; response returns in reverse">
-          <mxGeometry relative="1" as="geometry" />
+        <mxCell id="arrow1" edge="1" parent="1" source="req" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=#27855a;strokeWidth=3;endArrow=block;endFill=1;fontSize=13;fontColor=#27855a;labelBackgroundColor=#ffffff;" target="resp" value="">
+          <mxGeometry relative="1" x="-0.2667" y="-22" as="geometry">
+            <mxPoint x="22" y="-22" as="offset" />
+          </mxGeometry>
         </mxCell>
         <mxCell id="XflUh_IEsRZDDHJm5ZYd-8" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;perimeter=cloudPerimeter;fontStyle=1" value="&#xa;&lt;div style=&quot;font-family: &amp;quot;Segoe UI&amp;quot;; font-size: 14px; font-style: normal; line-height: 20px;&quot;&gt;Internet&lt;/div&gt;&#xa;&#xa;" vertex="1">
           <mxGeometry height="190" width="435" x="85" y="-195" as="geometry" />
