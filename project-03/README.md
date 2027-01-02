@@ -11,8 +11,8 @@ A two-subnet AWS network built in Terraform, with layered controls, logging, and
 - Dashed: configured but not exercised.
 - Grey dotted: not deployed.
 
-**Files:**
-- [Editable architecture diagram](project03-v2.drawio)
+**Diagram files:**
+- [Editable draw.io diagram](project03-v2.drawio)
 - [Earlier architecture diagram (Week 9)](../week-9/project03-v1.png)
 
 ## What it is
